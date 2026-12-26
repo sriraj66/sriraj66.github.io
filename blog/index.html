@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog | Sriram Rajagopalan</title>
+  <meta name="description" content="System design notes by Sriram Rajagopalan." />
+  <link rel="icon" type="image/png" href="../img/sriram.png" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PMH1LT8V8P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PMH1LT8V8P');
+  </script>
+</head>
+<body>
+  <div class="switch-wrapper">
+    <div class="sun"></div>
+    <div class="toggle-wrapper">
+      <input id="switch" type="checkbox" />
+      <label for="switch" id="toggle">Toggle</label>
+    </div>
+    <div class="moon"></div>
+  </div>
+  <main class="blog">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="../index.html">Home</a></li><li aria-current="page">Blog</li></ol>
+    </nav>
+    <h1>Blog</h1>
+    <p>Notes on system design.</p>
+    <input type="search" id="blog-search" class="blog__search" placeholder="Search posts" aria-label="Search posts" />
+    <p id="blog-empty" role="status" hidden>No posts match your search.</p>
+    <ul class="posts">
+      <li class="post" data-keywords="queue backpressure 50000 rps consumer group diagram">
+        <h2><a href="fifty-k-queue.html" class="arrow-link">Queueing 50k Requests per Second Without Kafka or RabbitMQ</a></h2>
+        <p class="article__meta"><time datetime="2026-11-17">November 17, 2026</time></p>
+        <p>A layered design with stateless APIs, partitioned Redis Streams, autoscaled workers and backpressure.</p>
+        <div class="project__used"><span class="project__used__item">Scaling</span><span class="project__used__item">Redis Streams</span><span class="project__used__item">Architecture</span></div>
+      </li>
+      <li class="post" data-keywords="healer selector repair prompt injection canary">
+        <h2><a href="self-healing-crawler.html" class="arrow-link">Designing a Self-Healing Agent for Web Crawlers</a></h2>
+        <p class="article__meta"><time datetime="2026-10-06">October 6, 2026</time></p>
+        <p>Detect broken selectors, let an agent propose fixes and verify them before they go live.</p>
+        <div class="project__used"><span class="project__used__item">AI agents</span><span class="project__used__item">Web crawling</span><span class="project__used__item">LLM</span></div>
+      </li>
+      <li class="post" data-keywords="frontier robots.txt bloom filter headless">
+        <h2><a href="web-crawler.html" class="arrow-link">Designing a Web Crawler</a></h2>
+        <p class="article__meta"><time datetime="2026-07-23">July 23, 2026</time></p>
+        <p>The URL frontier, politeness, deduplication and when to use a real browser.</p>
+        <div class="project__used"><span class="project__used__item">Web crawling</span><span class="project__used__item">System design</span><span class="project__used__item">Puppeteer</span></div>
+      </li>
+      <li class="post" data-keywords="throttling 429 lua distributed counter">
+        <h2><a href="rate-limiter.html" class="arrow-link">Designing a Rate Limiter</a></h2>
+        <p class="article__meta"><time datetime="2026-05-12">May 12, 2026</time></p>
+        <p>Fixed window, sliding window and token bucket, and how to keep limits correct across many servers.</p>
+        <div class="project__used"><span class="project__used__item">API</span><span class="project__used__item">Redis</span><span class="project__used__item">Token bucket</span></div>
+      </li>
+      <li class="post" data-keywords="ttl stampede write-through eviction lru">
+        <h2><a href="caching.html" class="arrow-link">Caching Without Surprises</a></h2>
+        <p class="article__meta"><time datetime="2026-02-18">February 18, 2026</time></p>
+        <p>Cache-aside, expiry, invalidation and how to avoid a cache stampede.</p>
+        <div class="project__used"><span class="project__used__item">Caching</span><span class="project__used__item">Performance</span><span class="project__used__item">Redis</span></div>
+      </li>
+      <li class="post" data-keywords="kafka rabbitmq dead letter outbox backoff at-least-once">
+        <h2><a href="message-queues.html" class="arrow-link">Message Queues, Retries and Idempotency</a></h2>
+        <p class="article__meta"><time datetime="2025-11-27">November 27, 2025</time></p>
+        <p>Why messages arrive twice, and how to make consumers safe when they do.</p>
+        <div class="project__used"><span class="project__used__item">Queues</span><span class="project__used__item">Reliability</span><span class="project__used__item">Idempotency</span></div>
+      </li>
+      <li class="post" data-keywords="round robin least connections sticky session layer 4 layer 7">
+        <h2><a href="load-balancing.html" class="arrow-link">Load Balancing and Health Checks</a></h2>
+        <p class="article__meta"><time datetime="2025-08-21">August 21, 2025</time></p>
+        <p>Spreading traffic, taking bad servers out of rotation and deploying without downtime.</p>
+        <div class="project__used"><span class="project__used__item">Networking</span><span class="project__used__item">Nginx</span><span class="project__used__item">HAProxy</span></div>
+      </li>
+    </ul>
+    <footer class="blog__footer">© <span class="js-year">2026</span> Sriram Rajagopalan</footer>
+  </main>
+  <script src="../js/theme.js"></script>
+  <script src="../js/blog.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Load Balancing and Health Checks | Sriram Rajagopalan</title>
+  <meta name="description" content="Spreading traffic, taking bad servers out of rotation and deploying without downtime." />
+  <link rel="icon" type="image/png" href="../img/sriram.png" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PMH1LT8V8P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PMH1LT8V8P');
+  </script>
+</head>
+<body>
+  <div class="switch-wrapper">
+    <div class="sun"></div>
+    <div class="toggle-wrapper">
+      <input id="switch" type="checkbox" />
+      <label for="switch" id="toggle">Toggle</label>
+    </div>
+    <div class="moon"></div>
+  </div>
+  <main class="blog">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Blog</a></li><li aria-current="page">Load Balancing and Health Checks</li></ol>
+    </nav>
+    <article class="article">
+      <h1>Load Balancing and Health Checks</h1>
+      <p class="article__meta"><time datetime="2025-08-21">August 21, 2025</time></p>
+      <div class="project__used"><span class="project__used__item">Networking</span><span class="project__used__item">Nginx</span><span class="project__used__item">HAProxy</span></div>
+<p>A load balancer spreads requests over several servers, so you can add capacity and lose a machine without losing the service.</p>
+<h2>Layer 4 or layer 7</h2>
+<p>A layer 4 balancer forwards connections and knows little about their contents. A layer 7 balancer understands HTTP, so it can route by path or header and terminate TLS.</p>
+<h2>Picking a server</h2>
+<ul>
+<li><strong>Round robin</strong>: simple, fine when requests cost about the same.</li>
+<li><strong>Least connections</strong>: better when some requests run much longer.</li>
+<li><strong>Consistent hashing</strong>: keeps a key on the same server, useful for local caches.</li>
+</ul>
+<h2>Health checks</h2>
+<p>Check that a server can do its job, not only that the port is open. Be careful with dependencies: if every server fails its check because one database is slow, they are all removed at once.</p>
+<pre><code>backend app
+    balance leastconn
+    option httpchk GET /health
+    server app1 10.0.0.11:8080 check
+    server app2 10.0.0.12:8080 check</code></pre>
+<h2>Deploying without downtime</h2>
+<p>Drain a server so it takes no new requests, wait for running ones to finish, upgrade it, check its health and add it back. Keep sessions outside the application servers so any of them can serve any user.</p>
+<h2>The balancer itself</h2>
+<p>A single balancer is a single point of failure. Run at least two, with a floating IP or a managed service in front.</p>
+    </article>
+    <footer class="blog__footer">© <span class="js-year">2026</span> Sriram Rajagopalan</footer>
+  </main>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

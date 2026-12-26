@@ -1306,3 +1306,92 @@ strong {
     -webkit-transform: translateY(-5px);
     transform: translateY(-5px)
 }
+
+.other-projects .project[hidden] {
+  display: none;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: letf;
+  gap: 8px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.pagination button {
+  min-width: 36px;
+  padding: 6px 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pagination button[aria-current="page"] {
+  font-weight: bold;
+  color: #007bff;
+  border-width: 2px;
+}
+
+.pagination button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel {
+  position: relative;
+}
+
+.featured-projects .project__pic .carousel__slide[hidden] {
+  display: none;
+}
+
+.carousel__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 0 0 4px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.carousel__arrow--prev {
+  left: 8px;
+}
+
+.carousel__arrow--next {
+  right: 8px;
+}
+
+.carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.carousel__dots button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  background: #888;
+  opacity: 0.4;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.carousel__dots button[aria-current="true"] {
+  opacity: 1;
+}

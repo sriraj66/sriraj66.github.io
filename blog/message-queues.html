@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Message Queues, Retries and Idempotency | Sriram Rajagopalan</title>
+  <meta name="description" content="Why messages arrive twice, and how to make consumers safe when they do." />
+  <link rel="icon" type="image/png" href="../img/sriram.png" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PMH1LT8V8P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PMH1LT8V8P');
+  </script>
+</head>
+<body>
+  <div class="switch-wrapper">
+    <div class="sun"></div>
+    <div class="toggle-wrapper">
+      <input id="switch" type="checkbox" />
+      <label for="switch" id="toggle">Toggle</label>
+    </div>
+    <div class="moon"></div>
+  </div>
+  <main class="blog">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Blog</a></li><li aria-current="page">Message Queues, Retries and Idempotency</li></ol>
+    </nav>
+    <article class="article">
+      <h1>Message Queues, Retries and Idempotency</h1>
+      <p class="article__meta"><time datetime="2025-11-27">November 27, 2025</time></p>
+      <div class="project__used"><span class="project__used__item">Queues</span><span class="project__used__item">Reliability</span><span class="project__used__item">Idempotency</span></div>
+<p>A queue separates the code that asks for work from the code that does it. It absorbs spikes and lets each side fail and recover on its own.</p>
+<h2>At-least-once delivery</h2>
+<p>Most systems redeliver a message if the consumer does not acknowledge it. A consumer that finishes the work and crashes before acknowledging will see the message again. Plan for duplicates.</p>
+<h2>Idempotent consumers</h2>
+<p>Give each message a unique id and record it in the same database transaction as the change it causes.</p>
+<pre><code>BEGIN;
+INSERT INTO processed_messages (id) VALUES (:id)
+ON CONFLICT DO NOTHING;
+-- if no row was inserted, this is a duplicate: skip the next step
+UPDATE accounts SET balance = balance + :amount WHERE id = :account;
+COMMIT;</code></pre>
+<h2>Retries and dead letters</h2>
+<p>Retry temporary failures with exponential backoff and jitter. After a few attempts, move the message to a dead-letter queue where someone can inspect it, so one bad message does not block the rest.</p>
+<h2>The outbox pattern</h2>
+<p>Saving a row and publishing a message are two separate operations, and either can fail alone. Write the message to an outbox table in the same transaction as the row, then let a relay publish it.</p>
+<h2>Watch the backlog</h2>
+<p>Alert on the age of the oldest message, not only the queue length. It shows how far behind users actually are.</p>
+    </article>
+    <footer class="blog__footer">© <span class="js-year">2026</span> Sriram Rajagopalan</footer>
+  </main>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

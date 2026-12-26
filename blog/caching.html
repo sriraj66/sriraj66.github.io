@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caching Without Surprises | Sriram Rajagopalan</title>
+  <meta name="description" content="Cache-aside, expiry, invalidation and how to avoid a cache stampede." />
+  <link rel="icon" type="image/png" href="../img/sriram.png" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PMH1LT8V8P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PMH1LT8V8P');
+  </script>
+</head>
+<body>
+  <div class="switch-wrapper">
+    <div class="sun"></div>
+    <div class="toggle-wrapper">
+      <input id="switch" type="checkbox" />
+      <label for="switch" id="toggle">Toggle</label>
+    </div>
+    <div class="moon"></div>
+  </div>
+  <main class="blog">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Blog</a></li><li aria-current="page">Caching Without Surprises</li></ol>
+    </nav>
+    <article class="article">
+      <h1>Caching Without Surprises</h1>
+      <p class="article__meta"><time datetime="2026-02-18">February 18, 2026</time></p>
+      <div class="project__used"><span class="project__used__item">Caching</span><span class="project__used__item">Performance</span><span class="project__used__item">Redis</span></div>
+<p>A cache trades freshness for speed. Before adding one, decide how stale an answer is allowed to be.</p>
+<h2>Cache-aside</h2>
+<p>The application reads the cache first. On a miss it reads the database, stores the result with a time to live and returns it. On a write it updates the database, then deletes the cached key.</p>
+<pre><code>def get_user(user_id):
+    key = f"user:{user_id}"
+    user = cache.get(key)
+    if user is None:
+        user = db.load_user(user_id)
+        cache.set(key, user, ttl=300)
+    return user
+
+def update_user(user_id, data):
+    db.save_user(user_id, data)
+    cache.delete(f"user:{user_id}")</code></pre>
+<p>A slow reader can still put an old value back just after a delete, so keep a time to live as a safety net.</p>
+<h2>Other write strategies</h2>
+<p><strong>Write-through</strong> writes the cache and the store together. <strong>Write-behind</strong> writes the cache first and the store later, which is fast but can lose data if the cache dies.</p>
+<h2>Cache stampede</h2>
+<p>When a popular key expires, many requests can miss together and hit the database. Useful defences:</p>
+<ul>
+<li>Let only one request rebuild the key, using a short lock.</li>
+<li>Serve the stale value while it is refreshed in the background.</li>
+<li>Add random jitter to expiry times so keys do not expire together.</li>
+</ul>
+<h2>What to measure</h2>
+<p>Track hit rate, latency on a miss, evictions and memory use. A low hit rate means the cache adds complexity without paying for it.</p>
+    </article>
+    <footer class="blog__footer">© <span class="js-year">2026</span> Sriram Rajagopalan</footer>
+  </main>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

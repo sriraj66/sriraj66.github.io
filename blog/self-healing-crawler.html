@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Designing a Self-Healing Agent for Web Crawlers | Sriram Rajagopalan</title>
+  <meta name="description" content="Detect broken selectors, let an agent propose fixes and verify them before they go live." />
+  <link rel="icon" type="image/png" href="../img/sriram.png" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PMH1LT8V8P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PMH1LT8V8P');
+  </script>
+</head>
+<body>
+  <div class="switch-wrapper">
+    <div class="sun"></div>
+    <div class="toggle-wrapper">
+      <input id="switch" type="checkbox" />
+      <label for="switch" id="toggle">Toggle</label>
+    </div>
+    <div class="moon"></div>
+  </div>
+  <main class="blog">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Blog</a></li><li aria-current="page">Designing a Self-Healing Agent for Web Crawlers</li></ol>
+    </nav>
+    <article class="article">
+      <h1>Designing a Self-Healing Agent for Web Crawlers</h1>
+      <p class="article__meta"><time datetime="2026-10-06">October 6, 2026</time></p>
+      <div class="project__used"><span class="project__used__item">AI agents</span><span class="project__used__item">Web crawling</span><span class="project__used__item">LLM</span></div>
+<p>Crawlers break when sites change their markup, often silently: the job succeeds but the fields are empty. A healer agent shortens the time between breakage and repair.</p>
+<figure class="diagram"><svg viewBox="0 0 640 340" role="img" aria-label="Self-healing loop for a web crawler">
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="10" y="20" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="95.0" y="44" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Crawler</text>
+<text x="95.0" y="62" text-anchor="middle" font-size="11" fill="currentColor">runs selectors</text>
+<rect x="235" y="20" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="320.0" y="44" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Validator</text>
+<text x="320.0" y="62" text-anchor="middle" font-size="11" fill="currentColor">schema and fill rate</text>
+<rect x="460" y="20" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="545.0" y="44" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Data store</text>
+<text x="545.0" y="62" text-anchor="middle" font-size="11" fill="currentColor">accepted records</text>
+<rect x="235" y="140" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="320.0" y="164" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Healer agent</text>
+<text x="320.0" y="182" text-anchor="middle" font-size="11" fill="currentColor">proposes selectors</text>
+<rect x="235" y="260" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="320.0" y="284" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Sandbox check</text>
+<text x="320.0" y="302" text-anchor="middle" font-size="11" fill="currentColor">replay on sample pages</text>
+<rect x="10" y="260" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="95.0" y="284" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Selector registry</text>
+<text x="95.0" y="302" text-anchor="middle" font-size="11" fill="currentColor">versioned, rollback</text>
+<rect x="460" y="260" width="170" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="545.0" y="284" text-anchor="middle" font-weight="700" font-size="14" fill="currentColor">Human review</text>
+<text x="545.0" y="302" text-anchor="middle" font-size="11" fill="currentColor">when checks fail</text>
+<path d="M180 48H233" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)"/>
+<path d="M405 48H458" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)"/>
+<path d="M320 76V138" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)"/>
+<path d="M320 196V258" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)"/>
+<path d="M235 288H182" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)"/>
+<path d="M405 288H458" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)" stroke-dasharray="5 4"/>
+<path d="M95 260V78" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#tip)"/>
+</svg><figcaption>Self-healing loop for a web crawler</figcaption></figure>
+<h2>Detect</h2>
+<p>Validate every run: required fields, types, formats and fill rate compared with earlier runs. Separate a layout change from a block page or a server error, which need different responses.</p>
+<h2>Propose</h2>
+<p>Give the agent the old selector, a trimmed DOM of the failing page and a few values that used to be extracted. Ask for several candidate selectors in a fixed format.</p>
+<h2>Verify</h2>
+<p>Never trust a proposal as it is. Run each candidate on several sample pages and apply the same validator. Release a passing candidate to a small share of traffic first, and keep the old version for rollback.</p>
+<h2>Guardrails</h2>
+<ul>
+<li>Page content is untrusted and may contain instructions aimed at the model. Accept only selectors as output and never execute generated code.</li>
+<li>Limit attempts and cost per failure.</li>
+<li>Send anything that fails verification to a person.</li>
+</ul>
+<h2>Measure</h2>
+<p>Track time to repair, the share of fixes accepted and how many were later rolled back.</p>
+    </article>
+    <footer class="blog__footer">© <span class="js-year">2026</span> Sriram Rajagopalan</footer>
+  </main>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

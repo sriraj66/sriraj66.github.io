@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Designing a Rate Limiter | Sriram Rajagopalan</title>
+  <meta name="description" content="Fixed window, sliding window and token bucket, and how to keep limits correct across many servers." />
+  <link rel="icon" type="image/png" href="../img/sriram.png" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/blog.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PMH1LT8V8P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PMH1LT8V8P');
+  </script>
+</head>
+<body>
+  <div class="switch-wrapper">
+    <div class="sun"></div>
+    <div class="toggle-wrapper">
+      <input id="switch" type="checkbox" />
+      <label for="switch" id="toggle">Toggle</label>
+    </div>
+    <div class="moon"></div>
+  </div>
+  <main class="blog">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Blog</a></li><li aria-current="page">Designing a Rate Limiter</li></ol>
+    </nav>
+    <article class="article">
+      <h1>Designing a Rate Limiter</h1>
+      <p class="article__meta"><time datetime="2026-05-12">May 12, 2026</time></p>
+      <div class="project__used"><span class="project__used__item">API</span><span class="project__used__item">Redis</span><span class="project__used__item">Token bucket</span></div>
+<p>A rate limiter decides whether a request may go ahead. It protects a service from bursts, abusive clients and runaway retry loops, and it keeps one tenant from starving the rest.</p>
+<h2>Start with the requirements</h2>
+<ul>
+<li>What is limited: a user, an API key, an IP address or an endpoint?</li>
+<li>Are short bursts acceptable?</li>
+<li>Must the limit be exact across all servers, or is approximate enough?</li>
+<li>If the limiter's store is down, do requests pass or fail?</li>
+</ul>
+<h2>Choosing an algorithm</h2>
+<p><strong>Fixed window</strong> counts requests per time slot. It is cheap, but a client can send a full quota at the end of one window and another at the start of the next.</p>
+<p><strong>Sliding window log</strong> stores a timestamp per request. It is exact, and its memory grows with traffic.</p>
+<p><strong>Sliding window counter</strong> weights the previous window's count by how much of it still overlaps. It is a good approximation with two counters.</p>
+<p><strong>Token bucket</strong> refills tokens at a steady rate up to a capacity. Each request takes one. The capacity sets the burst size and the refill rate sets the long-term limit.</p>
+<h2>Making it work across servers</h2>
+<p>With several application servers, the state has to be shared, usually in Redis. Reading the count and then writing it back is a race, so do both in one atomic step, such as a Lua script.</p>
+<pre><code>-- KEYS[1]=bucket  ARGV[1]=capacity  ARGV[2]=tokens per second
+local t = redis.call('TIME')
+local now = t[1] + t[2] / 1000000
+local cap, rate = tonumber(ARGV[1]), tonumber(ARGV[2])
+local b = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(b[1]) or cap
+local ts = tonumber(b[2]) or now
+tokens = math.min(cap, tokens + (now - ts) * rate)
+local allowed = 0
+if tokens >= 1 then tokens = tokens - 1; allowed = 1 end
+redis.call('HSET', KEYS[1], 'tokens', tostring(tokens), 'ts', tostring(now))
+redis.call('EXPIRE', KEYS[1], math.ceil(cap / rate) + 1)
+return allowed</code></pre>
+<h2>Telling the client</h2>
+<p>Reject with <code>429 Too Many Requests</code> and send <code>Retry-After</code>. Clients should back off with random jitter so they do not all return at once.</p>
+<h2>Failure behaviour</h2>
+<p>Failing open keeps the product up when the store is down. Failing closed is safer for login or payment endpoints. Decide per endpoint, and alert when either happens.</p>
+    </article>
+    <footer class="blog__footer">© <span class="js-year">2026</span> Sriram Rajagopalan</footer>
+  </main>
+  <script src="../js/theme.js"></script>
+</body>
+</html>
